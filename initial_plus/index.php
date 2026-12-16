@@ -5,7 +5,7 @@
  * 
  * @package Initial Plus
  * @author 阵雨兄
- * @version 3.7.5
+ * @version 3.7.6
  * @link http://blog.alttt.com/
  */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
