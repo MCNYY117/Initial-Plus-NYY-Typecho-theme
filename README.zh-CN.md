@@ -7,7 +7,7 @@
 Initial plus 主题由[阵雨兄](http://blog.alttt.com)在[initial](https://github.com/jielive/initial)主题的基础上设计，这款 Typecho 主题就此诞生！
 然而，原 initial 主题于 2023 年停更，initial plus 也于 2021 至 2022 年间停止更新。两款主题均无法完美支持新版的 Typecho 1.3.0。为此，本博客在建站期间顺手修复了相关 Bug，如今的 Initial Plus NYY 也算是重获新生了。
 
-重要说明：所有修复代码均为 DeepSeek 编写，人工审查，已尽量保证可读性和规范性。如对 AI 敏感，请自行离开。
+早期修复主要由 DeepSeek 协助完成，代码经过人工审查。后续变更见下方更新说明。
 
 ## 配置参考
 
@@ -32,6 +32,10 @@ Initial plus 主题由[阵雨兄](http://blog.alttt.com)在[initial](https://git
    **天气功能需要服务器能访问外网**（`wttr.in` 取天气、`myip.ipip.net` 取 IP 归属）。
 4. `plugins/` 下的两个插件按需单独上传到 `usr/plugins/`。
    其中 **`PartiallyPassword`（文章加密）已经与主题捆绑**，主题的 `[password]` 短代码依赖它，不能省略。
+
+### 设置站内头像
+
+如需为已注册账号使用站内头像，将 WebP 图片放到 `initial_plus/img/avatar-user-<id>.webp`，把 `<id>` 换成该账号的 Typecho 用户 ID。侧栏、评论和轻语会为该账号使用这张图片。其他账号和访客继续使用主题设置中的头像源，图片加载失败时会显示主题自带的默认头像。
 
 ## 目录结构
 
@@ -61,8 +65,15 @@ plugins/                   可选插件
 
 ## 更新说明
 
+### 2026-12-16
+
+- 支持为站内账号配置本地头像，并在头像图片加载失败时显示默认图。
+- 修复 TypeRenew 下「最新文章」「最近回复」以及轻语、友链的「更多」链接。最近回复现在可以跳到原文中的对应评论。
+
+### 早期更新
+
 1. 修复所有后台外观设置的选择框——从"更改不生效"修复为正常运作。
-2. Gravatar 头像源新增 Cravatar 源，其余三个源均已失效，使用这一个即可。
+2. 将 Cravatar 加入可选头像源。
 3. 背景音乐改为任意点击即可播放。如需跨页面播放，请开启"Ajax 翻页"和"全站 Pjax"。
 4. 新增右上角天气信息。
 5. 新增动态天气背景。
@@ -86,7 +97,7 @@ Initial plus 主题中加密插件，已与主题捆绑不可独立使用。如�
 - 后台设置页目录导航 + 悬浮保存按钮
 - Pjax + Ajax「加载更多」
 - Fancybox 灯箱、图片懒加载、Prism 代码高亮
-- Gravatar 四源（当前只有 Cravatar 可用）
+- 可选头像源、站内账号头像和默认头像
 - 侧边栏组件：访问统计、站点统计、轻语
 - 独立页面模板：归档、链接、轻语
 - 社交关注（QQ / 微信 / 微博 / GitHub / Gitee / CSDN / 知乎 / B站 / Steam 等）

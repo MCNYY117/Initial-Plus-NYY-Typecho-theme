@@ -21,5 +21,8 @@ config.inc.php
 admin/
 install.php
 
+# Site-specific avatar overrides
+/initial_plus/img/avatar-user-*.webp
+
 # Logs
 *.log

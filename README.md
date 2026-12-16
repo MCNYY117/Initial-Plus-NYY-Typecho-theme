@@ -17,7 +17,7 @@ jielive/initial   →   Initial Plus (阵雨兄, blog.alttt.com)   →   this re
 
 Upstream attribution is kept in the source file headers (`@author 阵雨兄`, `@link http://blog.alttt.com/`).
 
-> **On the use of AI:** the fixes in this fork were written by DeepSeek and reviewed by hand. If that is not something you want in a theme, this is your warning.
+> **On the use of AI:** DeepSeek assisted with the original fixes, which were reviewed by hand. Later changes are described in the update notes.
 
 ---
 
@@ -44,6 +44,10 @@ There is no `composer.json` or `package.json`: every front-end library is vendor
    **The weather features need outbound network access** — they call `wttr.in` for the forecast and `myip.ipip.net` for IP geolocation.
 4. The two plugins in `plugins/` can be uploaded separately to `usr/plugins/`.
    **`PartiallyPassword` (per-post encryption) is effectively bundled**: the theme's `[password]` shortcode depends on it.
+
+### Local avatar overrides
+
+To serve a registered user's avatar from your own site, place a WebP image at `initial_plus/img/avatar-user-<id>.webp`, replacing `<id>` with the Typecho user ID. The sidebar, comments, and whispers use the image for that account. Other accounts and visitors use the selected avatar provider, with a bundled placeholder if the image fails to load.
 
 ---
 
@@ -76,8 +80,15 @@ plugins/
 
 ## What this fork changed
 
+### December 16, 2026 update
+
+- Added local account avatars and a bundled fallback for unavailable avatar images.
+- Fixed TypeRenew permalinks in the recent-post and recent-comment widgets and the “more” links for whispers and blogroll pages. Recent-comment links now point to the comment on its original page.
+
+### Earlier changes
+
 1. **Fixed the appearance-settings select boxes**, which silently failed to save.
-2. **Added Cravatar** as an avatar source. The other three sources are dead upstream; Cravatar is the one that works.
+2. **Added Cravatar** as a selectable avatar provider.
 3. **Background music plays on any click.** For cross-page playback, enable *Ajax paging* and *site-wide Pjax*.
 4. **Weather in the navbar.**
 5. **Dynamic weather background.**
@@ -102,7 +113,7 @@ For everything the original theme does, [read the upstream description](https://
 - Section navigation and a floating save button in the theme options
 - Pjax and Ajax "load more"
 - Fancybox lightbox, lazy-loaded images, Prism syntax highlighting
-- Four avatar sources (only Cravatar still works)
+- Configurable avatar providers, local account avatars, and a bundled fallback
 - Sidebar widgets: visitor stats, site stats, whispers
 - Standalone page templates: archives, links, whispers
 - Social links (QQ, WeChat, Weibo, GitHub, Gitee, CSDN, Zhihu, Bilibili, Steam, …)

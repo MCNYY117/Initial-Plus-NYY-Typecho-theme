@@ -4,6 +4,48 @@ define('INITIAL_VERSION_NUMBER', '3.7.5');
 if (Helper::options()->GravatarUrl) define('__TYPECHO_GRAVATAR_PREFIX__', Helper::options()->GravatarUrl);
 error_reporting(0);
 
+function initialPlusAvatarAsset(string $filename): string
+{
+    return Typecho_Common::url('img/' . $filename, Helper::options()->themeUrl);
+}
+
+function initialPlusLocalAvatar(int $userId): ?string
+{
+    $filename = 'avatar-user-' . $userId . '.webp';
+    if ($userId > 0 && is_file(__DIR__ . '/img/' . $filename)) {
+        return initialPlusAvatarAsset($filename);
+    }
+    return null;
+}
+
+function initialPlusCommentAvatar($comments, int $size): void
+{
+    if (!Helper::options()->commentsAvatar || $comments->type !== 'comment') {
+        return;
+    }
+
+    $avatar = initialPlusLocalAvatar((int) $comments->authorId);
+    if ($avatar === null) {
+        $comments->gravatar($size);
+        return;
+    }
+
+    echo '<img class="avatar" loading="lazy" src="' . htmlspecialchars($avatar, ENT_QUOTES, 'UTF-8')
+        . '" alt="' . htmlspecialchars((string) $comments->author, ENT_QUOTES, 'UTF-8')
+        . '" width="' . $size . '" height="' . $size . '">';
+}
+
+function initialPlusContentRow(array $row): array
+{
+    $content = clone Typecho_Widget::widget('Widget_Abstract_Contents');
+    $row = $content->push($row);
+    $row['permalink'] ??= $content->permalink;
+    $row['pathinfo'] ??= $content->path;
+    $row['hidden'] ??= $content->hidden;
+    return $row;
+}
+
+
 function themeConfig($form) {
 	// ===== 悬浮保存按钮 =====
 	$floatBtn = new Typecho_Widget_Helper_Layout('div');
@@ -879,7 +921,7 @@ function Contents_Post_Initial($limit = 10, $order = 'created') {
 	$posts = $db->fetchAll($db->select()->from('table.contents')
 		->where('type = ? AND status = ? AND created < ?', 'post', 'publish', $options->time)
 		->order($order, Typecho_Db::SORT_DESC)
-		->limit($limit), array(Typecho_Widget::widget('Widget_Abstract_Contents'), 'filter'));
+		->limit($limit), 'initialPlusContentRow');
 	if ($posts) {
 		foreach($posts as $post) {
 			echo '<li><a'.($post['hidden'] && $options->PjaxOption ? '' : ' href="'.$post['permalink'].'"').'>'.htmlspecialchars($post['title']).'</a></li>'."\n";
@@ -984,7 +1026,7 @@ function FindContent($cid) {
 	$db = Typecho_Db::get();
 	return $db->fetchRow($db->select()->from('table.contents')
 	->where('cid = ?', $cid)
-	->limit(1), array(Typecho_Widget::widget('Widget_Abstract_Contents'), 'filter'));
+	->limit(1), 'initialPlusContentRow');
 }
 
 /**
@@ -1010,7 +1052,7 @@ function FindContents($val = NULL, $order = 'order', $sort = 'a', $publish = NUL
 	if ($publish) {
 		$select->where('status = ?','publish');
 	}
-	$content = $db->fetchAll($select, array(Typecho_Widget::widget('Widget_Abstract_Contents'), 'filter'));
+	$content = $db->fetchAll($select, 'initialPlusContentRow');
 	return empty($content) ? false : $content;
 }
 

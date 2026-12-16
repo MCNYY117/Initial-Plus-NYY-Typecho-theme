@@ -39,6 +39,24 @@
 <style><?php $this->options->CustomCss(); ?></style>
 <?php endif; ?>
 <script>
+(function () {
+    var fallbackUrl = <?php echo json_encode(initialPlusAvatarAsset('avatar-default.png'), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+    document.addEventListener('error', function (event) {
+        var image = event.target;
+        if (!(image instanceof HTMLImageElement) || !image.matches('img.widget-avatar, .comment-author img.avatar')) {
+            return;
+        }
+        if (image.dataset.avatarFallback || image.src === fallbackUrl) {
+            return;
+        }
+        image.dataset.avatarFallback = '1';
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
+        image.src = fallbackUrl;
+    }, true);
+})();
+</script>
+<script>
 /* 导航栏天气 - wttr.in(MET Norway) + IP定位城市 */
 (function(){
   /* 天气描述→中文映射 + icon/粒子类型 */

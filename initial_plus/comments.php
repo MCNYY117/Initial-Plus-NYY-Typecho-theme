@@ -21,7 +21,7 @@ echo $commentClass;
 ?>">
 <div id="<?php $comments->theId(); ?>">
 <div class="comment-author">
-<?php $comments->gravatar('32'); ?>
+<?php initialPlusCommentAvatar($comments, 32); ?>
 <cite><?php CommentAuthor($comments); ?></cite>
 <?php if ($comments->authorId == $comments->ownerId) { ?>
 <span class="author-icon">Author</span>

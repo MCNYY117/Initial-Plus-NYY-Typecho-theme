@@ -13,7 +13,16 @@
 <section class="widget">
 <ul class="widget-list">
 <?php if (!empty($this->options->ShowWhisper) && in_array('sidebar', $this->options->ShowWhisper) || $this->user->hasLogin()): ?>
-<li><img class="widget-avatar" src="<?php if($this->user->hasLogin()): ?><?php echo Typecho_Common::gravatarUrl($this->user->mail, 100, 'X', 'mm'); ?><?php else: ?><?php echo Typecho_Common::gravatarUrl(Whisper(1,'','mail'), 100, 'X', 'mm'); ?><?php endif; ?>"></li>
+<?php
+$loggedIn = $this->user->hasLogin();
+$avatarUserId = (int) ($loggedIn ? $this->user->uid : Whisper(1, null, 'authorId'));
+$avatarUrl = initialPlusLocalAvatar($avatarUserId);
+if ($avatarUrl === null) {
+    $mail = $loggedIn ? $this->user->mail : Whisper(1, null, 'mail');
+    $avatarUrl = $mail ? Typecho_Common::gravatarUrl($mail, 100, 'X', 'mm') : initialPlusAvatarAsset('avatar-default.png');
+}
+?>
+<li><img class="widget-avatar" src="<?php echo htmlspecialchars($avatarUrl, ENT_QUOTES, 'UTF-8', false); ?>" alt="" width="100" height="100"></li>
 <li class="widget-avatar-name iconfont icon-wo">&nbsp;<?php if($this->user->hasLogin()): ?><a href="<?php $this->options->siteUrl(); ?>index.php/author/<?php $this->user->uid(); ?>/"><?php $this->user->screenName(); ?></a><?php else: ?><?php if (Whisper(1,'','authorId')): ?><a href="<?php $this->options->siteUrl(); ?>index.php/author/<?php echo Whisper(1,'','authorId'); ?>/"><?php echo Whisper(1,'','author'); ?></a><?php else: ?>未发表轻语<?php endif; ?><?php endif; ?></li>
 <?php endif; ?>
 <?php if (!empty($this->options->ShowWhisper) && in_array('sidebar', $this->options->ShowWhisper)): ?>

@@ -33,7 +33,7 @@ echo $commentClass;
 ?>>
 <?php if ($comments->levels == 0) { ?>
 <div class="comment-author">
-<?php $comments->gravatar('32'); ?>
+<?php initialPlusCommentAvatar($comments, 32); ?>
 <cite><?php CommentAuthor($comments); ?></cite>
 <?php if ($comments->status == 'waiting') { ?>
 <em class="comment-awaiting-moderation">内容被拦截，请前往后台-管理评论-通过审核。</em>
@@ -50,7 +50,7 @@ echo $commentClass;
 </div>
 <?php } else { ?>
 <div class="comment-author comment-content">
-<?php $comments->gravatar('16'); ?>
+<?php initialPlusCommentAvatar($comments, 16); ?>
 <cite><?php CommentAuthor($comments); ?>: </cite>
 <span <?php
 	if (Helper::options()->commentsThreaded && !$comments->isTopLevel && $comments->parameter->allowComment) {
