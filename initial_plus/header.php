@@ -28,7 +28,8 @@
 <link rel="stylesheet" href="<?php cjUrl('jscss/style-border-radius.css'); ?>" />
 <?php endif; ?>
 <link rel="stylesheet" href="<?php cjUrl('jscss/font/iconfont.css'); ?>">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="<?php cjUrl('jscss/ambience.css'); ?>">
+<link rel="stylesheet" href="<?php cjUrl('jscss/reading.css'); ?>">
 <?php if ($this->options->prism): ?>
 <link rel="stylesheet" href="<?php cjUrl('jscss/prism.css'); ?>" />
 <?php endif; ?>
@@ -56,95 +57,11 @@
     }, true);
 })();
 </script>
-<script>
-/* 导航栏天气 - wttr.in(MET Norway) + IP定位城市 */
-(function(){
-  /* 天气描述→中文映射 + icon/粒子类型 */
-  function parseDesc(desc){
-    var c=desc.toLowerCase();
-    if(/sun|clear/i.test(c))return ["\u2600\ufe0f","\u6674","ti-sun","sunny"];
-    if(/partly.cloud/i.test(c))return ["\u26c5","\u591a\u4e91","ti-sun","sunny"];
-    if(/cloud|overcast/i.test(c))return ["\u2601\ufe0f","\u9634","ti-cloud-off","none"];
-    if(/mist|fog|haze/i.test(c))return ["\ud83c\udf2b\ufe0f","\u96fe","ti-cloud-off","none"];
-    if(/thunder|storm/i.test(c))return ["\u26c8\ufe0f","\u96f7\u66b4","ti-cloud-rain","rain"];
-    if(/snow|sleet|ice/i.test(c))return ["\u2744\ufe0f","\u96ea","ti-snowflake","snow"];
-    if(/rain|drizzle|shower/i.test(c))return ["\ud83c\udf27\ufe0f","\u96e8","ti-cloud-rain","rain"];
-    return ["\u2601\ufe0f","--","ti-cloud-off","none"];
-  }
-
-  function show(temp,desc,code,loc){
-    var ie=document.getElementById('wi'),te=document.getElementById('wt'),
-        de=document.getElementById('wd'),le=document.getElementById('wl');
-    var v=parseDesc(desc,code);
-    if(ie)ie.textContent=v[0];
-    if(te)te.textContent=Math.round(temp)+'\u00b0';
-    if(de)de.textContent=v[1];
-    if(le&&loc)le.textContent=loc;
-    /* 统一更新：按钮图标 + 背景粒子 + 5分钟循环（共用 v 参数） */
-    var ws=window.WeatherSystem;
-    if(ws&&ws.setWeather){
-      if(v[3]==='rain')ws.setWeather('rain');
-      else if(v[3]==='snow')ws.setWeather('snow');
-      else if(v[3]==='sunny')ws.setWeather('sunny');
-      else ws.setWeather('none');
-      ws.stopAutoCycle();
-      setTimeout(function(){ws.startAutoCycle()},300000);
-    }
-    var btn=document.getElementById('weather-btn');
-    if(btn)btn.innerHTML='<i class="ti '+v[2]+'"></i>';
-  }
-
-  function fetchW(city){
-    var u='https://wttr.in/'+encodeURIComponent(city)+'?format=j1';
-    fetch(u).then(function(r){return r.json()}).then(function(d){
-      var cc=d.current_condition&&d.current_condition[0];
-      var area=d.nearest_area&&d.nearest_area[0];
-      var locName=area&&area.region&&area.region[0]?area.region[0].value:city;
-      if(cc)show(cc.temp_C,cc.weatherDesc[0].value,cc.weatherCode,locName);
-    }).catch(function(){});
-  }
-
-  function start(){
-    fetch('https://myip.ipip.net').then(function(r){return r.text()}).then(function(t){
-      var m=t.match(/\u6765\u81ea\u4e8e\uff1a\u4e2d\u56fd\s+\S+\s+(\S+)/);
-      if(m){
-        var c=m[1].replace('\u5e02','');
-        fetchW(c);return;
-      }
-      fetchW('\u4e0a\u6d77');
-    }).catch(function(){fetchW('\u4e0a\u6d77')});
-  }
-
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
-  else start();
-  setInterval(start,600000);
-})();
-</script>
 </head>
 <body id="stylebg" <?php if ($this->options->HeadFixed): ?>class="head-fixed"<?php endif; ?> style="background-image:url('<?php skinUrl('img/','.jpg'); ?>');">
-<div id="weather-container"><canvas id="weather-canvas"></canvas></div>
-<div id="weather-widget-hidden"><div id="ww_cb73de692939a"></div></div>
-<style>
-#weather-container{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
-#weather-container::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background-color:rgba(60,70,80,0.2);opacity:0;transition:opacity 1.5s ease;pointer-events:none;z-index:0}
-html.weather-overcast #weather-container::after{opacity:1}
-#weather-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;opacity:0;transition:opacity 0.5s ease}
-#weather-canvas.active{opacity:1}
-.sun-spot{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.6;animation:sunBreath 12s infinite ease-in-out;pointer-events:none;z-index:0}
-.sun-spot.spot-1{top:-10%;left:-10%;width:60vw;height:60vw;background:radial-gradient(circle,rgba(255,160,0,0.4),transparent 70%)}
-.sun-spot.spot-2{bottom:10%;right:-10%;width:50vw;height:50vw;background:radial-gradient(circle,rgba(255,100,0,0.3),transparent 70%);animation-delay:2s;animation-duration:15s}
-.sun-spot.spot-3{top:30%;left:40%;width:40vw;height:40vw;background:radial-gradient(circle,rgba(255,220,100,0.3),transparent 70%);animation-delay:5s;animation-duration:18s}
-@keyframes sunBreath{0%,100%{transform:scale(1) translate(0,0);opacity:0.5}50%{transform:scale(1.1) translate(20px,-20px);opacity:0.8}}
-
-#cornertool #weather-btn i{font-size:18px;line-height:40px;display:block;text-align:center;color:#fff}
-#weather-btn{transition:transform .2s ease}#weather-btn:hover{transform:scale(1.15)}
-/* 导航栏天气信息 - 与首页风格一致 */
-.nav-weather{white-space:nowrap}
-.nav-weather .nw-temp{font-weight:700;margin:0 1px}
-.nav-weather .nw-desc{margin:0 5px 0 3px}
-/* 隐藏的天气容器（WeatherSystem数据源兼容） */
-#weather-widget-hidden{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-</style>
+<?php if (initialPlusWeatherEnabled()): ?>
+<div id="weather-container" aria-hidden="true"><canvas id="weather-canvas"></canvas></div>
+<?php endif; ?>
 <!--[if lt IE 9]>
 <div class="browsehappy">当前网页可能 <strong>不支持</strong> 您正在使用的浏览器. 为了正常的访问, 请 <a href="https://browsehappy.com/">升级您的浏览器</a>.推荐使用：QQ、360、谷歌浏览器……</div>
 <![endif]-->
@@ -157,7 +74,10 @@ html.weather-overcast #weather-container::after{opacity:1}
 </h1>
 </div>
 <script>function Navswith(){document.getElementById("header").classList.toggle("on")}</script>
-<button id="nav-swith" onclick="Navswith()"><span></span></button>
+<button id="nav-swith" aria-label="打开或收起导航" onclick="Navswith()"><span></span></button>
+<?php if (initialPlusWeatherEnabled()): ?>
+<ul class="mobile-weather"></ul>
+<?php endif; ?>
 <div id="nav">
 <div id="site-search">
 <form id="search" method="post" action="<?php $this->options->siteUrl(); ?>">
@@ -166,7 +86,9 @@ html.weather-overcast #weather-container::after{opacity:1}
 </form>
 </div>
 <ul class="nav-menu">
-<li class="nav-weather"><span id="wi">&#x23f3;</span><span id="wt" class="nw-temp">--</span><span id="wd" class="nw-desc"></span><span id="wl" class="nw-loc"></span></li>
+<?php if (initialPlusWeatherEnabled()): ?>
+<li class="nav-weather" hidden><span id="wi" aria-hidden="true"></span><span id="wt" class="nw-temp"></span><span id="wd" class="nw-desc"></span><span id="wl" class="nw-loc"></span></li>
+<?php endif; ?>
 <li><a class="iconfont siteUrl" href="<?php $this->options->siteUrl(); ?>">首页</a></li>
 <?php if (!empty($this->options->Navset) && in_array('ShowCategory', $this->options->Navset)): if (in_array('AggCategory', $this->options->Navset)): ?>
 <li class="menu-parent"><a class="iconfont Categorya" onclick="document.getElementById('Category').classList.toggle('Categoryactive');"><?php if ($this->options->CategoryText): $this->options->CategoryText(); else: ?>分类<?php endif; ?></a>

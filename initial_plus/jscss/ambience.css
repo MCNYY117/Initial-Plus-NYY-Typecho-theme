@@ -1,0 +1,92 @@
+/* Weather effects stay on the background plane and ignore all pointer input. */
+body#stylebg {isolation: isolate}
+#weather-container {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+}
+#weather-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(60,70,80,.2);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+html.weather-overcast #weather-container::after {opacity: 1}
+#weather-canvas {position: relative; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease}
+#weather-canvas.active {opacity: 1}
+.sun-spot {position: absolute; border-radius: 50%; filter: blur(70px); opacity: .6; animation: sunBreath 12s infinite ease-in-out}
+.sun-spot.spot-1 {top: -10%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle,rgba(255,160,0,.4),transparent 70%)}
+.sun-spot.spot-2 {bottom: 10%; right: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle,rgba(255,100,0,.3),transparent 70%); animation-delay: 2s; animation-duration: 15s}
+.sun-spot.spot-3 {top: 30%; left: 40%; width: 40vw; height: 40vw; background: radial-gradient(circle,rgba(255,220,100,.3),transparent 70%); animation-delay: 5s; animation-duration: 18s}
+@keyframes sunBreath {
+    0%,100% {transform: scale(1); opacity: .5}
+    50% {transform: scale(1.1) translate(20px,-20px); opacity: .8}
+}
+#weather-container.is-paused > * {animation-play-state: paused}
+@media (prefers-reduced-motion: reduce) {
+    #weather-container .sun-spot {animation: none}
+    #weather-canvas, #weather-container::after {transition: none}
+}
+#cornertool #weather-btn {display: grid; place-items: center; transition: transform .18s ease}
+#weather-btn svg {width: 20px; height: 20px; display: block; color: #fff}
+#weather-btn:hover {transform: scale(1.08)}
+#cornertool [role="button"]:focus-visible {outline: 2px solid #78bfe6; outline-offset: 2px}
+.nav-weather {white-space: nowrap}
+.nav-weather[hidden] {display: none !important}
+.nav-weather #wi {display: inline-block; margin-right: .24em; line-height: 1}
+.nav-weather #wi svg {height: 1.29em; width: 1.29em; vertical-align: -.21em}
+.nav-weather .nw-temp {font-weight: 700; margin: 0 1px; font-variant-numeric: tabular-nums}
+.nav-weather .nw-desc {margin: 0 5px 0 3px}
+.nav-weather .nw-loc {display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; max-width: 5.5em}
+#music[data-playback="blocked"]::after, #music[data-playback="error"]::after {
+    content: ""; position: absolute; width: 6px; height: 6px; top: 6px; right: 6px;
+    border-radius: 50%; background: #f4b55d;
+}
+#music[data-playback="error"]::after {background: #ee8976}
+
+.mobile-weather {display: none}
+@media (max-width: 768px) {
+    #header .mobile-weather {
+        display: block;
+        float: right;
+        padding: 0;
+        list-style: none;
+        margin: 0 .48em 0 0;
+    }
+    #header .mobile-weather .nav-weather {font-size: .96em}
+    #header .mobile-weather .nw-loc {max-width: 4em}
+    #header:has(.mobile-weather .nav-weather:not([hidden])) .site-name {max-width: calc(100% - 164px)}
+    #header .site-name #logo {max-width: 100%; white-space: nowrap; overflow: hidden}
+    #header .site-name #logo img {max-width: 100%; height: auto; object-fit: contain}
+    #cornertool {
+        bottom: 0;
+        right: 0;
+        left: 0;
+        margin: 0;
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+        background: #171a21;
+        border-top: 1px solid rgba(133,145,160,.3);
+    }
+    html:has(#style-white) #cornertool {background: #fff}
+    #cornertool > ul {display: flex; justify-content: space-evenly; align-items: center; margin: auto; max-width: 420px}
+    #cornertool > ul > li {margin: 0; border-radius: 7px; width: 39px; height: 39px; line-height: 39px}
+    html:has(#style-white) #cornertool li {color: #374553; background: #fff}
+    html:has(#style-white) #weather-btn svg {color: #374553}
+    #cornertool:not(:has(li:not(.hidden))) {display: none}
+    #cornertool > ul > li.hidden {display: none}
+    #cornertool li:focus-visible {outline-offset: 0}
+    #footer {padding-bottom: calc(3.8rem + env(safe-area-inset-bottom))}
+    .post-wenzhang #catalog-col.catalog, #guanzhu.catalog {
+        right: .64rem;
+        bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+}
+@media (max-width: 355px) {
+    #header .mobile-weather .nw-loc {display: none}
+    #header:has(.mobile-weather .nav-weather:not([hidden])) .site-name {max-width: calc(100% - 110px)}
+}

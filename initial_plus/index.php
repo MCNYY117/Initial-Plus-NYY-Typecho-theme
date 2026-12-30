@@ -5,7 +5,7 @@
  * 
  * @package Initial Plus
  * @author 阵雨兄
- * @version 3.7.6
+ * @version 3.7.7
  * @link http://blog.alttt.com/
  */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
@@ -35,12 +35,12 @@ $this->need('header.php');
 </p>
 </form>
 <?php else: ?>
-<?php if (postThumb($this)): ?>
-<p class="thumb"><a href="<?php $this->permalink() ?>" title="<?php $this->title() ?>"><?php echo postThumb($this); ?></a></p>
+<?php if ($nyThumb = postThumb($this)): ?>
+<p class="thumb"><a href="<?php $this->permalink() ?>" title="<?php $this->title() ?>"><?php echo $nyThumb; ?></a></p>
 <?php endif; ?>
 <h2 class="post-title"><?php $this->sticky(); ?><?php if ($this->fields->original == 1): ?><span class="original" title="作者原创">原创</span><?php endif; ?><a href="<?php $this->permalink() ?>"><?php $this->title() ?></a></h2>
-<?php if (postOutline($this)): ?>
-<p class="postOutline"><?php echo postOutline($this); ?></p>
+<?php if ($nyOutline = postOutline($this)): ?>
+<p class="postOutline"><?php echo $nyOutline; ?></p>
 <?php else: ?>
 <p class="postOutline"><?php $this->excerpt(200, ''); ?></p>
 <?php endif; ?>

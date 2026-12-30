@@ -8,8 +8,8 @@
 </div>
 <?php endif; ?>
 <article class="post<?php if ($this->options->PjaxOption && $this->hidden): ?> protected<?php endif; ?> post-zhengwen">
-<?php if (postThumb($this)): ?>
-<div class="thumb post-toutu"><?php echo postThumb($this); ?></div>
+<?php if ($nyThumb = postThumb($this)): ?>
+<div class="thumb post-toutu"><?php echo $nyThumb; ?></div>
 <?php endif; ?>
 <div class="post-wenzhang">
 <div class="post-content">

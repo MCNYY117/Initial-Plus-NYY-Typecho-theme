@@ -1,6 +1,6 @@
 <?php
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
-define('INITIAL_VERSION_NUMBER', '3.7.6');
+define('INITIAL_VERSION_NUMBER', '3.7.7');
 if (Helper::options()->GravatarUrl) define('__TYPECHO_GRAVATAR_PREFIX__', Helper::options()->GravatarUrl);
 error_reporting(0);
 
@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded",function(){var e=document.querySele
 <a href="#sec-post" class="bt-toc-item">文章与打赏</a>
 <a href="#sec-links" class="bt-toc-item">链接与轻语</a>
 <a href="#sec-sidebar" class="bt-toc-item">侧边栏</a>
-<a href="#sec-footer" class="bt-toc-item">音乐与底部</a>
+<a href="#sec-footer" class="bt-toc-item">天气、音乐与页脚</a>
 </div>');
 	$form->addItem($toc);
 
@@ -378,23 +378,28 @@ document.addEventListener("DOMContentLoaded",function(){var e=document.querySele
 	$form->addInput($sidebarBlock->multiMode());
 
 	// ============================================================
-	// Section 9: 音乐与底部
+	// Section 9: 天气、音乐与页脚
 	// ============================================================
 	$h9 = new Typecho_Widget_Helper_Layout('div', ['id' => 'sec-footer', 'class' => 'bt-section-header']);
-	$h9->html('音乐与底部');
+	$h9->html('天气、音乐与页脚');
 	$form->addItem($h9);
+
+	$WeatherMode = new Typecho_Widget_Helper_Form_Element_Radio('WeatherMode',
+		array('follow' => _t('跟随音乐开关'), 'on' => _t('独立开启'), 'off' => _t('关闭')),
+		'follow', _t('天气与动态背景'), _t('显示导航栏实况和右侧天气按钮。晴、雨、雪、雾及无特效每 5 分钟切换一次，手动选择后本页暂停轮换。独立开启时无需配置音乐。'));
+	$form->addInput($WeatherMode);
 
 	$MusicSet = new Typecho_Widget_Helper_Form_Element_Radio('MusicSet', 
 	array('order' => _t('顺序播放'),
 	'shuffle' => _t('随机播放'),
 	0 => _t('关闭')),
-	0, _t('背景音乐（同时开启天气系统）'), _t('⚠️ 天气系统（导航栏实时温度+右下角切换按钮+雨雪粒子特效）依赖此开关，选择顺序/随机播放即可启用天气功能。如不需要音乐，音乐地址留空即可。'));
+	0, _t('背景音乐'), _t('选择播放顺序并填写音乐地址后显示播放器。关闭时不加载音频。'));
 	$form->addInput($MusicSet);
 
 	$AutoMusic = new Typecho_Widget_Helper_Form_Element_Radio('AutoMusic', 
 	array(true => _t('自动播放'),
 	false => _t('关闭')),
-	false, _t('自动播放背景音乐'), _t('默认关闭，启用后打开网站自动播放背景音乐'));
+	false, _t('自动播放背景音乐'), _t('开启时打开页面即尝试播放。浏览器若限制有声播放，将在首次点击或按键后重试。关闭时仅点击音乐按钮播放。'));
 	$form->addInput($AutoMusic);
 
 	$MusicUrl = new Typecho_Widget_Helper_Form_Element_Textarea('MusicUrl', NULL, NULL, _t('背景音乐地址（建议使用mp3格式）'), _t('请输入完整的音频文件路径，例如：//music.163.com/song/media/outer/url?id={MusicID}.mp3（好东西^_-）,可设置多个音频，换行即可，一行一个，留空则关闭背景音乐'));
@@ -443,9 +448,6 @@ function themeInit($archive) {
 		$archive->content = hrefOpen($archive->content);
 		if ($options->AttUrlReplace) {
 			$archive->content = UrlReplace($archive->content);
-		}
-		if ($archive->fields->catalog) {
-			$archive->content = createCatalog($archive->content);
 		}
 	}
 	if ($options->duanma) {
@@ -819,7 +821,7 @@ function createCatalog($obj) {
 		global $catalog_count;
 		$catalog_count ++;
 		$catalog[] = array('text' => trim(strip_tags($obj[3])), 'depth' => $obj[1], 'count' => $catalog_count);
-		return '<h'.$obj[1].$obj[2].'><a class="cl-offset" name="cl-'.$catalog_count.'"></a>'.$obj[3].'</h'.$obj[1].'>';
+		return '<h'.$obj[1].$obj[2].'><a class="cl-offset" id="cl-'.$catalog_count.'" name="cl-'.$catalog_count.'"></a>'.$obj[3].'</h'.$obj[1].'>';
 	}, $obj);
 	return $obj."\n".getCatalog();
 }
@@ -857,13 +859,13 @@ function getCatalog() {
 					$index .= '</li>'."\n";
 				}
 			}
-			$index .= '<li><a href="#cl-'.$catalog_item['count'].'" onclick="Catalogswith()">'.$catalog_item['text'].'</a>';
+			$index .= '<li><a href="#cl-'.$catalog_item['count'].'" no-pjax>'.$catalog_item['text'].'</a>';
 			$prev_depth = $catalog_item['depth'];
 		}
 		for ($i=0; $i<=$to_depth; $i++) {
 			$index .= '</li>'."\n".'</ul>'."\n";
 		}
-	$index = '<div id="catalog-col">'."\n".'<b>文章目录</b>'."\n".$index.'<script>function Catalogswith(){document.getElementById("catalog-col").classList.toggle("catalog");document.getElementById("catalog").classList.toggle("catalog")}</script>'."\n".'</div>'."\n";
+	$index = '<div id="catalog-col" role="navigation" aria-label="文章目录">'."\n".'<b>文章目录</b>'."\n".$index.'</div>'."\n";
 	}
 	return $index;
 }
@@ -1168,12 +1170,32 @@ function Links($sorts = NULL, $icon = 0) {
  * 若设为随机播放则打乱顺序，输出 ["url1","url2",...] 格式。
  */
 function Playlist() {
+	echo json_encode(initialPlusTracks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+
+function initialPlusTracks(): array {
 	$options = Helper::options();
-	$arr = explode("\r\n", $options->MusicUrl);
-	if ($options->MusicSet == 'shuffle') {
-		shuffle($arr);
+	$lines = preg_split('/\R/', (string) $options->MusicUrl, -1, PREG_SPLIT_NO_EMPTY);
+	$tracks = [];
+	foreach ($lines as $line) {
+		$url = trim($line);
+		if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url)) continue;
+		if (preg_match('/^[a-z][\w+.-]*:/i', $url) && !preg_match('~^https?://~i', $url)) continue;
+		$tracks[] = $url;
 	}
-	echo '["'.implode('","', $arr).'"]';
+	if ($options->MusicSet === 'shuffle') shuffle($tracks);
+	return $tracks;
+}
+
+function initialPlusMusicVolume(): int {
+	$value = trim((string) Helper::options()->MusicVol);
+	return preg_match('/^\d{1,3}$/D', $value) && (int) $value <= 100 ? (int) $value : 100;
+}
+
+function initialPlusWeatherEnabled(): bool {
+	$options = Helper::options();
+	$mode = (string) $options->WeatherMode;
+	return $mode === 'on' || ($mode !== 'off' && (bool) $options->MusicSet);
 }
 
 /**
@@ -1295,8 +1317,12 @@ function parseContent($obj) {
 	if ($options->duanma) {
 		$obj->content = do_shortcode($obj->content);
 	}
-	//输出内容
-	echo trim($obj->content);
+	// TypeRenew 在加载文章前调用 themeInit。等到正文和自定义字段就绪再生成目录。
+	$content = trim((string) $obj->content);
+	if ($obj->is('single') && !$obj->hidden && $obj->fields->catalog && strpos($content, 'id="catalog-col"') === false) {
+		$content = createCatalog($content);
+	}
+	echo $content;
 }
 
 function themeFields($layout) {

@@ -29,20 +29,26 @@
 <?php endif; ?>
 </div>
 </footer>
-<?php if ($this->options->scrollTop || ($this->options->MusicSet && $this->options->MusicUrl) || (!empty($this->options->skinoptions) && in_array('free', $this->options->skinoptions)) || guanzhu('qq') || guanzhu('qqzone') || guanzhu('weixin') || guanzhu('weixingz') || guanzhu('weixinsp') || guanzhu('weibo') || guanzhu('mail') || guanzhu('github') || guanzhu('gitee') || guanzhu('csdn') || guanzhu('zhihu') || guanzhu('bilibili') || guanzhu('steam')): ?>
+<?php
+$nyTracks = $this->options->MusicSet ? initialPlusTracks() : [];
+$nyWeather = initialPlusWeatherEnabled();
+if ($this->options->scrollTop || $nyTracks || $nyWeather || (!empty($this->options->skinoptions) && in_array('free', $this->options->skinoptions)) || guanzhu('qq') || guanzhu('qqzone') || guanzhu('weixin') || guanzhu('weixingz') || guanzhu('weixinsp') || guanzhu('weibo') || guanzhu('mail') || guanzhu('github') || guanzhu('gitee') || guanzhu('csdn') || guanzhu('zhihu') || guanzhu('bilibili') || guanzhu('steam')): ?>
 <div id="cornertool">
 <ul>
 <?php if ($this->options->scrollTop): ?>
 <li id="top" class="hidden"></li>
 <?php endif; ?>
-<?php if ($this->options->MusicSet && $this->options->MusicUrl): ?>
-<li id="music" class="hidden">
+<?php if ($nyTracks): ?>
+<li id="music" class="hidden" role="button" tabindex="0" aria-pressed="false" aria-label="播放背景音乐">
 <span><i></i></span>
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="none"
+    data-tracks="<?php echo htmlspecialchars(json_encode($nyTracks, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+    data-autoplay="<?php echo (int) ((string) $this->options->AutoMusic === '1'); ?>"
+    data-volume="<?php echo initialPlusMusicVolume(); ?>"></audio>
 </li>
 <?php endif; ?>
-<?php if ($this->options->MusicSet): /* 只要启用了音乐设置就显示天气按钮 */ ?>
-<li id="weather-btn"><i class="ti ti-cloud-off"></i></li>
+<?php if ($nyWeather): ?>
+<li id="weather-btn" role="button" tabindex="0" title="切换天气背景" aria-label="切换天气背景"></li>
 <?php endif; ?>
 <?php if (!empty($this->options->skinoptions) && in_array('free', $this->options->skinoptions)): ?>
 <li class="iconfont icon-light" onclick="switchMode()"></li>
@@ -147,37 +153,74 @@
 <?php $this->footer(); ?>
 <?php if ($this->options->scrollTop || $this->options->HeadFixed || $this->options->SidebarFixed): ?>
 <script>window.onscroll=function(){var a=document.documentElement.scrollTop||document.body.scrollTop;<?php if ($this->options->scrollTop): ?>var b=document.getElementById("top");if(a>=200){b.removeAttribute("class")}else{b.setAttribute("class","hidden")}b.onclick=function totop(){var a=document.documentElement.scrollTop||document.body.scrollTop;if(a>0){requestAnimationFrame(totop);window.scrollTo(0,a-(a/5))}else{cancelAnimationFrame(totop)}};<?php endif; if ($this->options->HeadFixed): ?>var d=document.getElementById("header");if(a>0&&a<30){d.style.padding=(15-a/2)+"px 0"}else if(a>=30){d.style.padding=0}else{d.removeAttribute("style")};<?php endif; if ($this->options->SidebarFixed): ?>var e=document.getElementById("main");var f=document.getElementById("secondary");var g=document.documentElement.clientHeight;var h=<?php echo $this->options->HeadFixed ? 0 : 41 ?>;if(e.offsetHeight>f.offsetHeight){if(f.offsetHeight>g-71&&a>f.offsetHeight+101-g){if(a<e.offsetHeight+101-g){f.style.marginTop=(a-f.offsetHeight-101+g)+"px"}else{f.style.marginTop=(e.offsetHeight-f.offsetHeight)+"px"}}else if(f.offsetHeight<=g-71&&a>30+h){if(a<e.offsetHeight-f.offsetHeight+h){f.style.marginTop=(a-30-h)+"px"}else{f.style.marginTop=(e.offsetHeight-f.offsetHeight-30)+"px"}}else{f.removeAttribute("style")}}<?php endif; ?>}</script>
-<?php endif; if ($this->options->MusicSet && $this->options->MusicUrl): ?>
-<script>(function(){var a=document.getElementById("audio");var b=document.getElementById("music");var c=<?php Playlist() ?>;var autoplay=<?php $this->options->AutoMusic(); ?>;<?php if ($this->options->MusicVol): ?>var d=<?php $this->options->MusicVol(); ?>;if(d>=0&&d<=100){a.volume=d/100}<?php endif; ?>a.src=c.shift();a.addEventListener('play',g);a.addEventListener('pause',h);a.addEventListener('ended',f);a.addEventListener('error',f);a.addEventListener('canplay',j);function f(){if(!c.length){a.removeEventListener('play',g);a.removeEventListener('pause',h);a.removeEventListener('ended',f);a.removeEventListener('error',f);a.removeEventListener('canplay',j);b.style.display="none";alert("本站的背景音乐好像有问题了，希望您可以通过留言等方式通知管理员，谢谢您的帮助。")}else{a.src=c.shift();a.play()}}function g(){b.setAttribute("class","play");a.addEventListener('timeupdate',k)}function h(){b.removeAttribute("class");a.removeEventListener('timeupdate',k)}function j(){c.push(a.src)}function k(){b.getElementsByTagName("i")[0].style.width=(a.currentTime/a.duration*100).toFixed(1)+"%"}b.onclick=function(){if(a.canPlayType('audio/mpeg')!=""||a.canPlayType('audio/ogg;codes="vorbis"')!=""||a.canPlayType('audio/mp4;codes="mp4a.40.5"')!=""){if(a.paused){if(a.error){f()}else{a.play()}}else{a.pause()}}else{alert("对不起，您的浏览器不支持HTML5音频播放，请升级您的浏览器。")}};b.removeAttribute("class");if(autoplay){var _autoPlayOnce=function(){a.play().catch(function(){});document.removeEventListener('click',_autoPlayOnce);document.removeEventListener('touchstart',_autoPlayOnce)};document.addEventListener('click',_autoPlayOnce);document.addEventListener('touchstart',_autoPlayOnce)}})();</script>
+<?php endif; if ($nyTracks): ?>
+<script defer src="<?php cjUrl('jscss/music.js'); ?>"></script>
 <?php endif; if ($this->options->CustomContent): $this->options->CustomContent(); ?>
 
 <?php endif; ?>
-<?php if ($this->options->MusicSet): /* 天气系统 v5.1 - 背景粒子 + 5min循环 */ ?>
-<script src="<?php cjUrl('jscss/weather.js'); ?>"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    if (window.WeatherSystem) {
-        WeatherSystem.init();
+<?php if ($nyWeather): ?>
+<script defer src="<?php cjUrl('jscss/weather.js'); ?>"></script>
+<?php endif; ?>
+<script>function setCatalogOpen(open) {
+    const panel = document.getElementById('catalog-col');
+    const trigger = document.getElementById('catalog');
+    if (!panel || !trigger) return;
+    panel.classList.toggle('catalog', open);
+    panel.toggleAttribute('inert', !open);
+    trigger.classList.toggle('catalog', open);
+    trigger.setAttribute('aria-expanded', String(open));
+}
+function cl() {
+    const panel = document.getElementById('catalog-col');
+    let corner = document.getElementById('cornertool');
+    let trigger = document.getElementById('catalog');
+    if (!panel) {
+        if (trigger) trigger.remove();
+        if (corner && corner.dataset.forCatalog) corner.remove();
+        return;
     }
-    var weatherBtn = document.getElementById('weather-btn');
-    if (weatherBtn && window.WeatherSystem) {
-        var icon = WeatherSystem.getCurrentIconClass();
-        weatherBtn.innerHTML = '<i class="ti ' + icon + '"></i>';
-        weatherBtn.style.cursor = 'pointer';
-        var nb = weatherBtn.cloneNode(true);
-        weatherBtn.parentNode.replaceChild(nb, weatherBtn);
-        nb.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (window.WeatherSystem) WeatherSystem.stopAutoCycle();
-            var ic = WeatherSystem.toggleNext();
-            nb.innerHTML = '<i class="ti ' + ic + '"></i>';
+    if (!trigger) {
+        if (!corner) {
+            corner = document.createElement('div');
+            corner.id = 'cornertool';
+            corner.dataset.forCatalog = '1';
+            corner.appendChild(document.createElement('ul'));
+            document.body.appendChild(corner);
+        }
+        trigger = document.createElement('li');
+        trigger.id = 'catalog';
+        trigger.title = '文章目录';
+        trigger.setAttribute('role', 'button');
+        trigger.tabIndex = 0;
+        trigger.setAttribute('aria-label', '文章目录');
+        trigger.setAttribute('aria-controls', 'catalog-col');
+        trigger.appendChild(document.createElement('span'));
+        trigger.addEventListener('click', () => setCatalogOpen(trigger.getAttribute('aria-expanded') !== 'true'));
+        trigger.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                trigger.click();
+                if (trigger.getAttribute('aria-expanded') === 'true') document.querySelector('#catalog-col a')?.focus();
+            }
         });
+        corner.querySelector('ul').appendChild(trigger);
+    }
+    if (!panel.dataset.ready) {
+        panel.addEventListener('click', event => {
+            if (event.target.closest('a')) setCatalogOpen(false);
+        });
+        panel.dataset.ready = '1';
+    }
+    setCatalogOpen(false);
+}
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.querySelector('#catalog-col.catalog')) {
+        setCatalogOpen(false);
+        document.getElementById('catalog')?.focus();
     }
 });
-</script>
-<?php endif; ?>
-<script>var cornertool=true;function cl(){var a=document.getElementById("catalog-col"),b=document.getElementById("catalog"),c=document.getElementById("cornertool"),d;if(a&&!b){if(c){c=c.getElementsByTagName("ul")[0];d=document.createElement("li");d.setAttribute("id","catalog");d.setAttribute("onclick","Catalogswith()");d.appendChild(document.createElement("span"));c.appendChild(d)}else{cornertool=false;c=document.createElement("div");c.setAttribute("id","cornertool");c.innerHTML='<ul><li id="catalog" onclick="Catalogswith()"><span></span></li></ul>';document.body.appendChild(c)}document.getElementById("catalog").className=a.className}if(!a&&b){cornertool?c.getElementsByTagName("ul")[0].removeChild(b):document.body.removeChild(c)}if(a&&b){b.className=a.className}}cl();console.log("\n%c Initial Plus By NYYZ.TOP %c https://blog.nyyz.top ","color:#fff;background:#1b2838;padding:5px 0","color:#fff;background:#f47b20;padding:5px 0")</script>
+cl();
+console.log("\n%c Initial Plus By NYYZ.TOP %c https://blog.nyyz.top ","color:#fff;background:#1b2838;padding:5px 0","color:#fff;background:#f47b20;padding:5px 0")</script>
 
 <!---bootstrap插件--->
 <?php if ($this->options->duanma || guanzhu('weixin') || guanzhu('weixingz') || guanzhu('weixinsp')): ?>

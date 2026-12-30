@@ -21,29 +21,29 @@ Upstream attribution is kept in the source file headers (`@author 阵雨兄`, `@
 
 ---
 
-## Environment
+## Compatibility
 
-| | |
-|---|---|
-| Typecho | 1.3.0 |
-| PHP | 8.4.23 |
-| Node.js | 24.18.0 — development only; **the theme has no build step** |
-| Web server | Nginx 1.30.4 |
-| Database | MySQL 8.0.45 |
-
-There is no `composer.json` or `package.json`: every front-end library is vendored under `initial_plus/jscss/`.
+Version 3.7.7 was tested locally with Typecho 1.3.0 and TypeRenew 1.6.2 on PHP 8.4. The theme ships with its front-end dependencies and needs no build step or Node.js installation.
 
 ---
 
 ## Install
 
-1. Upload the whole `initial_plus` directory to Typecho's `usr/themes/`.
-   **Keep the directory named `initial_plus`** — a few paths inside `functions.php` are hardcoded to `/usr/themes/initial_plus/lib/…` and will break if you rename it.
-2. In the admin, go to **Console → Appearance** and activate *Initial Plus NYY*.
-3. Open the theme options and turn on what you want (weather, background music, dynamic background).
-   **The weather features need outbound network access** — they call `wttr.in` for the forecast and `myip.ipip.net` for IP geolocation.
-4. The two plugins in `plugins/` can be uploaded separately to `usr/plugins/`.
-   **`PartiallyPassword` (per-post encryption) is effectively bundled**: the theme's `[password]` shortcode depends on it.
+1. Download `Initial-Plus-NYY-v3.7.7.zip` from [GitHub Releases](https://github.com/MCNYY117/Initial-Plus-NYY-Typecho-theme/releases/latest). Extract it and upload the entire `initial_plus` folder to `usr/themes/`. Keep the folder name because some resource paths are fixed.
+2. Under **Console → Appearance**, activate Initial Plus NYY and open the theme options.
+3. To protect part of a post, upload `plugins/PartiallyPassword` to `usr/plugins/` and enable it. Set a password in the post editor and wrap the protected text in `[password]…[/password]`. Check the result in a signed-out browser before publishing. Install the optional `Sticky` plugin the same way to pin posts.
+
+**Upgrading**
+
+Back up your theme, plugins and local overrides, especially `img/avatar-user-*.webp`. After updating the theme, sync `jscss/` to any external asset host and clear its cache. TypeRenew sites running the previously bundled 2.0.2 plugin should also update `PartiallyPassword`. Compare local customizations before replacing any plugin files.
+
+### Weather and music
+
+Open **天气、音乐与页脚** in the theme options.
+
+- **Weather** follows the music switch by default. You can enable or disable it independently. The navbar shows current conditions. The side button cycles between sun, rain, snow, fog and no effect. Selecting an effect pauses the five-minute rotation for that page. Fog drifts over the existing wallpaper.
+- **Weather services** run in the visitor's browser. When enabled, the browser contacts `myip.ipip.net` to estimate the city and `wttr.in` for current conditions. Turning weather off disables both requests.
+- **Music** takes one audio URL per line. Choose sequential or shuffle playback and a volume from 0 to 100. Zero mutes the player. With autoplay enabled, the player tries on page load and retries on the first click or keypress if the browser blocks playback. With autoplay disabled, use the player button. Enable both Ajax paging and site-wide Pjax to keep playing across pages.
 
 ### Local avatar overrides
 
@@ -72,7 +72,7 @@ initial_plus/              the theme itself — upload to usr/themes/
 ├── jscss/                 front-end assets (jQuery, Bootstrap, Fancybox, Prism, icon fonts — all vendored)
 └── img/                   images
 plugins/
-├── PartiallyPassword/     per-post encryption (by wuxianucw) — required by the theme
+├── PartiallyPassword/     partial post protection (by wuxianucw)
 └── Sticky/                sticky posts (by willin kan)
 ```
 
@@ -80,12 +80,21 @@ plugins/
 
 ## What this fork changed
 
-### December 16, 2026 update
+### [v3.7.7](https://github.com/MCNYY117/Initial-Plus-NYY-Typecho-theme/releases/tag/v3.7.7) · December 30, 2026
+
+- Added animated fog over the existing wallpaper, matching navbar and side-button icons, independent weather controls and support for reduced motion.
+- Improved autoplay retries and handling of muted volume, empty playlists and manual pauses.
+- Refined headings, lists, tables and shortcode buttons on small screens. Fixed the table of contents on TypeRenew, including anchor links and Pjax back navigation.
+- Updated the bundled PartiallyPassword integration to 3.1.1 with support for both Typecho 1.3.0 and TypeRenew 1.6.2 password APIs.
+
+### v3.7.6 · December 16, 2026
 
 - Added local account avatars and a bundled fallback for unavailable avatar images.
 - Fixed TypeRenew permalinks in the recent-post and recent-comment widgets and the “more” links for whispers and blogroll pages. Recent-comment links now point to the comment on its original page.
 
 ### Earlier changes
+
+These are historical notes. See [Weather and music](#weather-and-music) for current settings.
 
 1. **Fixed the appearance-settings select boxes**, which silently failed to save.
 2. **Added Cravatar** as a selectable avatar provider.
@@ -100,7 +109,7 @@ plugins/
 11. **Fixed how the admin editor page is reached** — served locally instead of over HTTPS, which errors in some setups.
 12. **Added a field for the public-security filing number** (公安备案).
 
-The encryption plugin cannot be used standalone; if you want it on its own, [get it here](https://ucw.moe/archives/typecho-partially-password.html).
+For a standalone version of the plugin, see [the author's site](https://ucw.moe/archives/typecho-partially-password.html).
 For everything the original theme does, [read the upstream description](https://github.com/jielive/initial).
 
 ---
@@ -119,7 +128,7 @@ For everything the original theme does, [read the upstream description](https://
 - Social links (QQ, WeChat, Weibo, GitHub, Gitee, CSDN, Zhihu, Bilibili, Steam, …)
 - WeChat and Alipay donation QR codes
 - Background music player
-- Live navbar weather and a weather-linked dynamic background
+- Live navbar weather with switchable sun, rain, snow and fog effects
 - Click-to-pop text effect
 - ICP and public-security filing numbers in the footer
 - A shortcode set: buttons, panels, toggles, highlighted blocks, QR codes, WeChat

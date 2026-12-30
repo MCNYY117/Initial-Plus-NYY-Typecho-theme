@@ -1,0 +1,108 @@
+/* Body typography, kept independent of the reader's selected colour scheme. */
+.post-zhengwen .post-wenzhang .post-content {
+    line-height: 1.82;
+    overflow-wrap: anywhere;
+}
+.post-zhengwen .post-wenzhang .post-content > p {margin: .8em 0}
+.post-zhengwen .post-wenzhang .post-content > h2 {
+    line-height: 1.45;
+    margin: 1.9em 0 .8em;
+    padding: 0 0 0 .6em;
+    border-left-width: 3px;
+    border-left-color: #d68949;
+}
+.post-zhengwen .post-wenzhang .post-content > h3 {
+    margin: 1.55em 0 .58em;
+    padding: 0;
+    border: none;
+    font-size: 1.08em;
+    line-height: 1.55;
+}
+.post-zhengwen .post-wenzhang .post-content > :first-child {margin-top: 0}
+.post-zhengwen .post-wenzhang .post-content > :is(ul, ol) {
+    padding-left: 1.6em;
+    margin: .75em 0 1em;
+}
+.post-zhengwen .post-wenzhang .post-content > :is(ul, ol) > li {margin: .34em 0}
+.post-wenzhang .post-content > :is(ul, ol) > li::marker {color: #bc8049}
+.post-wenzhang .post-content blockquote {margin: 1.1em 0; padding: .55em 1em}
+.post-wenzhang .post-content blockquote p {margin: 0}
+.post-wenzhang .post-content :not(pre) > code {
+    font-size: .91em;
+    color: inherit;
+    background: rgba(124,139,156,.17);
+    padding: .14em .35em;
+    border-radius: .24em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    white-space: normal;
+    word-break: break-word;
+}
+.post-wenzhang .post-content > pre {max-width: 100%; overflow: auto; box-sizing: border-box}
+.post-wenzhang .post-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: .95em;
+    line-height: 1.65;
+    margin: 1.2em 0;
+    text-align: left;
+}
+.post-wenzhang .post-content :is(th,td) {
+    padding: .67em .82em;
+    border: 1px solid rgba(135,148,166,.29);
+    vertical-align: top;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-align: left;
+    min-width: 4.5em;
+}
+.post-wenzhang .post-content td {overflow-wrap: anywhere}
+.post-wenzhang .post-content th {background: rgba(130,149,170,.14)}
+.post-wenzhang .post-content tr:nth-child(even) td {background: rgba(130,149,170,.05)}
+.post-wenzhang .post-content a.xiazai-bnt,
+.post-wenzhang .post-content button.focus-bnt {
+    color: #fff;
+    line-height: 1.56;
+    vertical-align: middle;
+    text-decoration: none;
+    font-size: .94em;
+    margin: .35em .48em .35em 0;
+    border-radius: 5px;
+    box-sizing: border-box;
+    max-width: 100%;
+    cursor: pointer;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+.post-wenzhang .post-content a.xiazai-bnt:focus-visible,
+.post-wenzhang .post-content button.focus-bnt:focus-visible {outline: 2px solid #dc934e; outline-offset: 2px}
+.post-wenzhang .post-content .panel-title {line-height: 1.5; white-space: normal}
+.post-wenzhang .post-content .panel-body {line-height: 1.75}
+.post-wenzhang .post-content .mc-panel {line-height: 1.75}
+.post-wenzhang #catalog-col {max-width: min(22rem, 78vw); line-height: 1.52; overscroll-behavior: contain}
+.post-wenzhang #catalog-col > ul {margin-top: .5em}
+.post-wenzhang #catalog-col a {display: inline-block; padding: .22em 0}
+.post-wenzhang #catalog-col ul {padding-left: 1.29em}
+.post-wenzhang #catalog-col li {margin: 0}
+.liebiao .postOutline {line-height: 1.77}
+.liebiao .post-title {line-height: 1.47}
+@media (max-width: 600px) {
+    .post-zhengwen .post-wenzhang .post-content {line-height: 1.77}
+    .post-wenzhang .post-content :is(th,td) {padding: .5em .54em}
+    .post-wenzhang .post-content table {font-size: .9em}
+    .post-wenzhang #catalog-col {max-width: 70vw}
+}
+
+.post-wenzhang .post-content a.xiazai-bnt::before, .post-wenzhang .post-content button.focus-bnt::before {text-align: center}
+.post-wenzhang .post-content table .xiazai-bnt {white-space: nowrap; margin: 0}
+.post-wenzhang .post-content table td:has(.xiazai-bnt) {min-width: 8em}
+.post-title {text-wrap: balance}
+@media (max-width: 580px) {
+    .post-wenzhang .post-content table:has(.xiazai-bnt) thead {display: none}
+    .post-wenzhang .post-content table:has(.xiazai-bnt) :is(tr, tbody) {display: block}
+    .post-wenzhang .post-content table:has(.xiazai-bnt) tr {border-top: 1px solid rgba(135,148,166,.28); padding: .8em 0}
+    .post-wenzhang .post-content table:has(.xiazai-bnt) td {display: block; border: 0; padding: .28em 0; background: transparent}
+    .post-wenzhang .post-content table:has(.xiazai-bnt) code {display: block; padding: .42em .7em}
+}

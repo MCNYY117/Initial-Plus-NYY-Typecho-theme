@@ -19,20 +19,41 @@ require_once __DIR__ . '/lib/shortcode.php';
 // ============================================================
 
 /**
+ * 短代码中的链接、颜色和按钮文字统一处理。
  * 注册一个按钮类短代码
  *
  * @param string $tag   短代码标签名（如 'down'、'github'）
  * @param array  $defaults 默认参数：url, color, blank, icon（图标CSS类名）
  */
+function initialPlusShortcodeAttr($value) {
+    return htmlspecialchars(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function initialPlusShortcodeColor($color, $default) {
+    $color = trim((string) $color);
+    return preg_match('/^(?:#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|[a-z]{1,28}|(?:rgb|hsl)a?\([0-9%.,\s\/+-]+\))$/iD', $color) ? $color : $default;
+}
+
+function initialPlusShortcodeUrl($value, $mail = false) {
+    $url = trim(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url)) return '';
+    if ($mail && filter_var($url, FILTER_VALIDATE_EMAIL)) $url = 'mailto:' . $url;
+    if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) && !preg_match('~^https?://~i', $url)
+        && !($mail && preg_match('~^mailto:~i', $url))) return '';
+    return htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 function register_button_shortcode($tag, $defaults) {
-    add_shortcode($tag, function($atts, $content = '') use ($defaults) {
+    add_shortcode($tag, function($atts, $content = '') use ($tag, $defaults) {
         $args = shortcode_atts($defaults, $atts);
-        $icon = isset($defaults['icon']) ? $defaults['icon'] : $tag;
-        if ($args['blank']) {
-            return '<button class="xiazai-bnt iconfont icon-' . $icon . '" style="background-color:' . $args['color'] . '" onclick="window.open(&quot;' . $args['url'] . '&quot;,&quot;_blank&quot;)">' . $content . '</button>';
-        } else {
-            return '<a href="' . $args['url'] . '"><button class="xiazai-bnt iconfont icon-' . $icon . '" style="background-color:' . $args['color'] . '">' . $content . '</button></a>';
-        }
+        $icon = $defaults['icon'] ?? $tag;
+        $url = initialPlusShortcodeUrl($args['url'], $tag === 'mail');
+        if ($url === '') return $content;
+        if ($tag === 'mail') $content = strip_tags((string) $content);
+        $color = initialPlusShortcodeColor($args['color'], $defaults['color']);
+        $target = stripos($url, 'mailto:') === 0 ? ' no-pjax' :
+            ($args['blank'] ? ' target="_blank" rel="noopener noreferrer"' : '');
+        return '<a class="xiazai-bnt iconfont icon-' . $icon . '" style="background-color:' . $color . '" href="' . $url . '"' . $target . '>' . $content . '</a>';
     });
 }
 
@@ -44,7 +65,7 @@ $buttonDefs = array(
     'github'  => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#363a3e', 'blank' => 1, 'icon' => 'github'),
     'steam'   => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#1b2838', 'blank' => 1, 'icon' => 'steam'),
     'weibo'   => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#e6162d', 'blank' => 1, 'icon' => 'weibo'),
-    'mail'    => array('url' => 'admin@alttt.com', 'color' => '#3fc1bf', 'blank' => 1, 'icon' => 'youjian'),
+    'mail'    => array('url' => '', 'color' => '#3fc1bf', 'blank' => 1, 'icon' => 'youjian'),
     'gitee'   => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#ce3c40', 'blank' => 1, 'icon' => 'gitee'),
     'baidu'   => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#09aaff', 'blank' => 1, 'icon' => 'baiduwangpan'),
     'csdn'    => array('url' => Typecho_Widget::widget('Widget_Options')->siteUrl, 'color' => '#ff4d4d', 'blank' => 1, 'icon' => 'csdn'),
@@ -69,6 +90,8 @@ function shortcode_toggle($atts, $content = '') {
     static $count = 0;
     $count++;
     $args = shortcode_atts(array('title' => '点击展开阅读更多内容', 'color' => '#666'), $atts);
+    $args['title'] = initialPlusShortcodeAttr($args['title']);
+    $args['color'] = initialPlusShortcodeColor($args['color'], '#4e8ef0');
     return '<div class="panel">
                 <a data-toggle="collapse" href="#toggle-'.$count.'">
                     <div class="panel-title iconfont icon-jiaodian icon-toggle-close" style="background-color:'.$args['color'].'">'.$args['title'].'</div>
@@ -86,6 +109,8 @@ add_shortcode('toggle', 'shortcode_toggle');
  */
 function shortcode_highlight($atts, $content = '') {
     $args = shortcode_atts(array('title' => '重要内容', 'color' => '#666'), $atts);
+    $args['title'] = initialPlusShortcodeAttr($args['title']);
+    $args['color'] = initialPlusShortcodeColor($args['color'], '#666');
     return '<div class="highlight"><div class="highlight-title iconfont icon-highlight" style="background-color:'.$args['color'].'">&nbsp;'.$args['title'].'</div><div class="highlight-content">'.$content.'</div></div>';
 }
 add_shortcode('highlight', 'shortcode_highlight');
@@ -113,6 +138,9 @@ function shortcode_focus_button($atts, $content = '') {
     static $count = 0;
     $count++;
     $args = shortcode_atts(array('title' => '焦点内容', 'color' => '#666', 'name' => '点击查看焦点内容'), $atts);
+    $args['title'] = initialPlusShortcodeAttr($args['title']);
+    $args['name'] = initialPlusShortcodeAttr($args['name']);
+    $args['color'] = initialPlusShortcodeColor($args['color'], '#666');
     return '<button class="focus-bnt iconfont icon-jiaodian" style="background-color:'.$args['color'].'" data-toggle="modal" data-target="#focus-'.$count.'">'.$args['name'].'</button><div class="modal fade focus" id="focus-'.$count.'" tabindex="-1" role="dialog"><div class="modal-dialog"><div class="modal-header" style="background-color:'.$args['color'].'"><button type="button" class="close" data-dismiss="modal">&times;</button><span class="modal-title iconfont icon-jujiao">&nbsp;'.$args['title'].'</span></div><div class="focus-content">'.$content.'</div><div class="modal-footer"><button type="button" class="focus-bnt-close" style="background-color:'.$args['color'].'" data-dismiss="modal">关闭</button></div></div></div>';
 }
 add_shortcode('focus', 'shortcode_focus_button');
@@ -129,6 +157,10 @@ function shortcode_weixin_button($atts, $content = '') {
         'title' => '微信扫一扫',
         'color' => '#1aad19'
     ), $atts);
+    $args['url'] = initialPlusShortcodeUrl($args['url']);
+    if ($args['url'] === '') return $content;
+    $args['title'] = initialPlusShortcodeAttr($args['title']);
+    $args['color'] = initialPlusShortcodeColor($args['color'], '#666');
     return '
     <button class="focus-bnt iconfont icon-weixin" style="background-color:'.$args['color'].'" data-toggle="modal" data-target="#weixin-'.$count.'">'.$content.'</button>
     <div class="modal fade" id="weixin-'.$count.'" tabindex="-1" role="dialog">
@@ -158,6 +190,10 @@ function shortcode_qrcode_button($atts, $content = '') {
         'title' => '手机扫一扫',
         'color' => '#666'
     ), $atts);
+    $args['url'] = initialPlusShortcodeUrl($args['url']);
+    if ($args['url'] === '') return $content;
+    $args['title'] = initialPlusShortcodeAttr($args['title']);
+    $args['color'] = initialPlusShortcodeColor($args['color'], '#666');
     return '
     <button class="focus-bnt iconfont icon-Qr_code" style="background-color:'.$args['color'].'" data-toggle="modal" data-target="#qrcode-'.$count.'">'.$content.'</button>
     <div class="modal fade" id="qrcode-'.$count.'" tabindex="-1" role="dialog">
